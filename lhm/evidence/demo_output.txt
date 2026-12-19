@@ -1,0 +1,49 @@
+=== 1. Main flow: Olivia Brown ===
+[EMAIL via smtp.lhm.example] to olivia.brown@example.test: Dear Olivia Brown, [LHM] Your appointment APT-001 is confirmed with Dr Amelia Hart.
+Allergies: penicillin | History entries: 2
+[EMAIL via smtp.lhm.example] to olivia.brown@example.test: Dear Olivia Brown, [Treatment course TC-001] The expected end date is now 2026-12-15.
+[SMS via LHM-SMS-01] to 07700 900101: Dear Dr Amelia Hart, [Treatment course TC-001] The expected end date is now 2026-12-15.
+[SMS via LHM-SMS-01] to 07700 900102: Dear Mr Ravi Menon, [Treatment course TC-001] The expected end date is now 2026-12-15.
+[EMAIL via smtp.lhm.example] to olivia.brown@example.test: Dear Olivia Brown, [Treatment course TC-001] Estimate 2395.00; insurance pays 2000.00; you pay 395.00.
+Estimate: 2395.00
+[EMAIL via smtp.lhm.example] to olivia.brown@example.test: Dear Olivia Brown, [Treatment course TC-001] Your treatment has started.
+[SMS via LHM-SMS-01] to 07700 900101: Dear Dr Amelia Hart, [Treatment course TC-001] The client agreed. The course is now active.
+[SMS via LHM-SMS-01] to 07700 900102: Dear Mr Ravi Menon, [Treatment course TC-001] The client agreed. The course is now active.
+Status: ACTIVE, team size 2
+Prescribe penicillin: blocked by OCL-21 (PRECONDITION): a named medicine and dosage, an open course and no known allergen are needed
+[EMAIL via smtp.lhm.example] to olivia.brown@example.test: Dear Olivia Brown, [Prescription RX-001] Ibuprofen 400mg is ready to collect.
+[EMAIL via smtp.lhm.example] to olivia.brown@example.test: Dear Olivia Brown, [Prescription RX-R01] A repeat prescription is ready to collect.
+[EMAIL via smtp.lhm.example] to olivia.brown@example.test: Dear Olivia Brown, [Prescription RX-001] Your prescription has been suspended.
+[EMAIL via smtp.lhm.example] to olivia.brown@example.test: Dear Olivia Brown, [Treatment course TC-001] Treatment completed on 2026-12-10. Final cost 2300.00.
+Status: COMPLETED, final cost 2300.0
+
+=== 2. Alternative flow A1: estimate rejected ===
+[EMAIL via smtp.lhm.example] to daniel.okafor@example.test: Dear Daniel Okafor, [LHM] Your appointment APT-002 is confirmed with Dr Amelia Hart.
+[EMAIL via smtp.lhm.example] to daniel.okafor@example.test: Dear Daniel Okafor, [Treatment course TC-002] Estimate 180.00; insurance pays 0.00; you pay 180.00.
+Estimate: 180.00
+[SMS via LHM-SMS-01] to 07700 900101: Dear Dr Amelia Hart, [Treatment course TC-002] The client rejected the estimate. The course is cancelled.
+Status: CANCELLED
+
+=== 3. Alternative flow A5: cancel and restart ===
+[EMAIL via smtp.lhm.example] to priya.nair@example.test: Dear Priya Nair, [LHM] Your appointment APT-003 is confirmed with Dr Amelia Hart.
+[EMAIL via smtp.lhm.example] to priya.nair@example.test: Dear Priya Nair, [Treatment course TC-003] Estimate 45.00; insurance pays 0.00; you pay 45.00.
+Estimate: 45.00
+[EMAIL via smtp.lhm.example] to priya.nair@example.test: Dear Priya Nair, [Treatment course TC-003] Your treatment has started.
+[SMS via LHM-SMS-01] to 07700 900101: Dear Dr Amelia Hart, [Treatment course TC-003] The client agreed. The course is now active.
+[EMAIL via smtp.lhm.example] to priya.nair@example.test: Dear Priya Nair, [Treatment course TC-003] Your treatment course has been cancelled.
+[SMS via LHM-SMS-01] to 07700 900101: Dear Dr Amelia Hart, [Treatment course TC-003] The course has been cancelled.
+[EMAIL via smtp.lhm.example] to priya.nair@example.test: Dear Priya Nair, [Treatment course TC-003] Your treatment has restarted. New estimate 95.00.
+[SMS via LHM-SMS-01] to 07700 900101: Dear Dr Amelia Hart, [Treatment course TC-003] The course has restarted.
+Restarted, new estimate: 95.00
+Status: ACTIVE
+
+=== 4. Business rules enforced ===
+Add item to active course: blocked by OCL-12 (PRECONDITION): an item can only be added once, to a draft course
+Negative final cost: blocked by OCL-20 (PRECONDITION): an active course needs a valid final cost and date
+Course without appointment: blocked by OCL-25 (PRECONDITION): the client needs a confirmed, unused appointment
+
+=== 5. Site manager: treatment list ===
+Course   Client          Status       Estimate      Final
+TC-001   Olivia Brown    COMPLETED     2395.00    2300.00
+TC-002   Daniel Okafor   CANCELLED      180.00          -
+TC-003   Priya Nair      ACTIVE          95.00          -
